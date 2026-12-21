@@ -1,0 +1,58 @@
+{
+  "name": "documind-ai",
+  "version": "1.0.0",
+  "description": "DocuMind AI - document intelligence workspace",
+  "scripts": {
+    "postinstall": "node scripts/copy-pdf-assets.mjs",
+    "dev": "concurrently -k -n db,api,web -c magenta,blue,cyan \"npm:dev:db\" \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "tsx watch --env-file-if-exists=.env server/index.ts",
+    "dev:web": "vite",
+    "build": "tsc --noEmit && vite build",
+    "start": "concurrently -k \"npm:dev:db\" \"tsx --env-file-if-exists=.env server/index.ts\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev:db": "node scripts/qdrant.mjs",
+    "setup:qdrant": "node scripts/setup-qdrant.mjs",
+    "test:rag": "vitest run tests/accuracy.test.ts tests/rag.test.ts tests/server.test.ts tests/ocr.test.ts tests/multi.test.ts tests/reasoning.test.ts tests/security.test.ts",
+    "eval": "tsx --env-file-if-exists=.env eval/run.ts"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@huggingface/transformers": "^4.3.2",
+    "@napi-rs/canvas": "^1.2.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "express": "^5.3.0",
+    "framer-motion": "^15.0.3",
+    "lucide-react": "^1.94.0",
+    "multer": "^2.5.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "tesseract.js": "^7.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/supertest": "^7.2.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "supertest": "^7.3.2",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
+}

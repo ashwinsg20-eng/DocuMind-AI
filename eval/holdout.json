@@ -1,0 +1,210 @@
+{
+ "documents": {
+  "clinic-policy.pdf": [
+   [
+    "Greenway Clinic Patient Guide",
+    "The clinic is run by Dr. Anand Kulkarni.",
+    "It was founded in 2011 in Nashik."
+   ],
+   [
+    "Opening times",
+    "Consultations run from 8:00 to 20:00, Monday to Saturday.",
+    "The clinic is closed on Sundays and public holidays."
+   ],
+   [
+    "Appointments",
+    "Appointments can be booked up to 45 days ahead.",
+    "A patient who arrives more than 15 minutes late loses the slot."
+   ],
+   [
+    "Cancellations",
+    "Cancel at least 12 hours before the visit to avoid a charge.",
+    "A missed visit is charged Rs. 250."
+   ],
+   [
+    "Consultation fees",
+    "A first consultation costs Rs. 700.",
+    "A follow-up within 10 days costs Rs. 300."
+   ],
+   [
+    "Prescriptions",
+    "Repeat prescriptions are issued within 2 working days.",
+    "Controlled medicines require a visit in person."
+   ],
+   [
+    "Test results",
+    "Blood test reports are emailed within 36 hours.",
+    "Scan reports are collected from the front desk."
+   ],
+   [
+    "Emergencies",
+    "The clinic does not handle emergencies.",
+    "Patients should call 108 or go to the district hospital."
+   ],
+   [
+    "Privacy",
+    "Medical records are retained for 8 years.",
+    "Records are shared only with written consent of the patient."
+   ],
+   [
+    "Complaints",
+    "Complaints are sent to the administrator, Meera Joshi.",
+    "A reply is given within 7 days."
+   ]
+  ]
+ },
+ "questions": [
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "Who runs the clinic?",
+   "pages": [
+    1
+   ],
+   "answer": [
+    "Kulkarni"
+   ]
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "On which day is the clinic shut every week?",
+   "pages": [
+    2
+   ],
+   "answer": [
+    "Sunday"
+   ]
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "How far in advance can I book a visit?",
+   "pages": [
+    3
+   ],
+   "answer": [
+    "45"
+   ]
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "What happens if I am very late?",
+   "pages": [
+    3
+   ],
+   "answer": [
+    "slot"
+   ]
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "What is the fee for not turning up?",
+   "pages": [
+    4
+   ],
+   "answer": [
+    "250"
+   ]
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "How much is the first visit?",
+   "pages": [
+    5
+   ],
+   "answer": [
+    "700"
+   ]
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "How soon are repeat prescriptions ready?",
+   "pages": [
+    6
+   ],
+   "answer": [
+    "2"
+   ]
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "How will I get my blood test results?",
+   "pages": [
+    7
+   ],
+   "answer": [
+    "email"
+   ]
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "What should someone do in an emergency?",
+   "pages": [
+    8
+   ],
+   "answer": [
+    "108"
+   ]
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "How long are medical files kept?",
+   "pages": [
+    9
+   ],
+   "answer": [
+    "8"
+   ]
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "Who should I write to with a complaint?",
+   "pages": [
+    10
+   ],
+   "answer": [
+    "Meera"
+   ]
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "When is a controlled medicine given?",
+   "pages": [
+    6
+   ],
+   "answer": [
+    "person"
+   ]
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "What is the fee for a home visit?"
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "Is there parking at the clinic?"
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "How long are scan reports emailed within?"
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "What is the charge for a second consultation after a month?"
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "Which insurance providers are accepted?"
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "How many doctors work at the clinic?"
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "Are vaccinations for children offered?"
+  },
+  {
+   "doc": "clinic-policy.pdf",
+   "question": "What is the phone number of the administrator?"
+  }
+ ]
+}

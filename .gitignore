@@ -1,0 +1,32 @@
+# Dependencies and builds
+node_modules/
+dist/
+public/pdfjs/
+*.log
+*.tsbuildinfo
+
+# Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Private data: PDFs, chats, indexes, OCR cache, Qdrant storage and backups
+data/
+backups/
+*.pdf
+
+# Downloaded programs and models
+.qdrant/
+.models/
+*.gguf
+*.onnx
+*.traineddata
+
+# Editors and systems
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+.DS_Store
