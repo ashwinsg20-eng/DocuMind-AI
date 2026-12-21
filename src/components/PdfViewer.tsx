@@ -297,7 +297,7 @@ export function PdfViewer({ doc, highlight, initialPage, onPage, onSelection }: 
         )}
       </div>
 
-      <div className="flex min-h-12 shrink-0 flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-line bg-paper px-3 py-1.5">
+      <div className="flex min-h-[4.5rem] shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-paper px-4 py-2 sm:px-6">
         <div className="flex items-center gap-0.5">
           <IconButton label="Zoom out" disabled={scale <= ZOOM_STEPS[0]} onClick={() => step(-1)}><ZoomOut size={16} /></IconButton>
           <span className="w-10 text-center text-xs text-muted tabular-nums">{ready ? `${Math.round(scale * 100)}%` : '–'}</span>
@@ -307,7 +307,7 @@ export function PdfViewer({ doc, highlight, initialPage, onPage, onSelection }: 
             <Search size={16} />
           </IconButton>
         </div>
-        <div className="flex items-center gap-0.5 text-xs text-muted">
+        <div className="flex items-center gap-0.5 text-[13px]">
           <IconButton label="Previous page" disabled={page <= 1} onClick={() => goTo(page - 1)}><ChevronLeft size={16} /></IconButton>
           <span className="font-medium">Page</span>
           <input value={draft ?? String(page)} onChange={(e) => setDraft(e.target.value.replace(/\D/g, ''))} onBlur={jump}
@@ -324,7 +324,7 @@ export function PdfViewer({ doc, highlight, initialPage, onPage, onSelection }: 
             initial={{ opacity: 0, y: 4, x: '-50%' }} animate={{ opacity: 1, y: 0, x: '-50%' }} exit={{ opacity: 0, x: '-50%' }}
             onPointerDown={(e) => e.preventDefault()}
             style={{ left: selection.x, top: selection.y }}
-            className="absolute z-20 flex gap-0.5 rounded-xl border border-line bg-paper p-1 whitespace-nowrap shadow-lift">
+            className="absolute z-20 flex gap-1.5 whitespace-nowrap">
             {([
               ['explain', 'Explain', Lightbulb],
               ['summarize', 'Summarize', ListCollapse],
@@ -332,8 +332,8 @@ export function PdfViewer({ doc, highlight, initialPage, onPage, onSelection }: 
               ['ask', 'Ask', MessageSquarePlus],
             ] as const).map(([action, label, Icon]) => (
               <button key={action} type="button" onClick={() => act(action)}
-                className="press flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium hover:bg-tint">
-                <Icon size={13} className="text-accent" /> {label}
+                className="press flex items-center gap-1.5 rounded-lg border border-line bg-paper px-3 py-2 text-xs font-medium shadow-lift hover:bg-tint">
+                <Icon size={13} className="text-muted" /> {label}
               </button>
             ))}
           </motion.div>

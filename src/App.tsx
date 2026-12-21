@@ -9,7 +9,7 @@ import { EmptyViewer } from './components/EmptyViewer';
 import { TopBar } from './components/TopBar';
 import type { Highlight, SelectionAction } from './components/PdfViewer';
 import { SettingsDialog } from './components/SettingsDialog';
-import { Sidebar, type Item } from './components/Sidebar';
+import { Sidebar, type Item, type View } from './components/Sidebar';
 import { api, streamMessage, uploadDocument } from './lib/api';
 import { useMediaQuery, useStored, type Settings } from './lib/ui';
 
@@ -30,6 +30,8 @@ interface Live {
 const emptyReply = (): Message => ({ id: 'streaming', role: 'assistant', segments: [], createdAt: new Date().toISOString() });
 const CHAT_MIN = 320;
 const CHAT_MAX = 680;
+/** Margin around the workspace on large screens, as in the p-3 class below. */
+const FRAME = 12;
 
 export default function App({ email }: { email: string }) {
   const [documents, setDocuments] = useState<DocumentMeta[]>([]);
@@ -56,6 +58,8 @@ export default function App({ email }: { email: string }) {
   /** Extra documents picked before the conversation exists. */
   const [picked, setPicked] = useState<string[]>([]);
   const [evaluating, setEvaluating] = useState(false);
+  const [view, setView] = useState<View>('chats');
+  const [showDoc, setShowDoc] = useState(true);
 
   const mobile = useMediaQuery('(max-width: 767px)');
   const desktop = useMediaQuery('(min-width: 1180px)');
@@ -129,6 +133,7 @@ export default function App({ email }: { email: string }) {
       setQuote('');
     }
     setDrawer(false);
+    setShowDoc(true);
     setTab('document');
   };
 
@@ -164,6 +169,7 @@ export default function App({ email }: { email: string }) {
         setHighlight(null);
         setQuote('');
         setDrawer(false);
+        setShowDoc(true);
         setTab('document');
       } catch (error) {
         fail(error);
@@ -269,6 +275,7 @@ export default function App({ email }: { email: string }) {
 
   const cite = useCallback((citation: Citation) => {
     setTab('document');
+    setShowDoc(true);
     if (citation.documentId) setDocumentId(citation.documentId);
     setHighlight({ citation, key: Date.now() });
   }, [setDocumentId]);
@@ -339,10 +346,10 @@ export default function App({ email }: { email: string }) {
   };
 
   const clampChat = (width: number) =>
-    Math.round(Math.min(Math.max(width, CHAT_MIN), Math.min(CHAT_MAX, window.innerWidth - (desktop && !collapsed ? 256 : 64) - 360)));
+    Math.round(Math.min(Math.max(width, CHAT_MIN), Math.min(CHAT_MAX, window.innerWidth - (desktop ? (collapsed ? 64 : 312) + 2 * FRAME : 64) - 360)));
 
   const resize = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) setChatWidth(clampChat(window.innerWidth - e.clientX));
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) setChatWidth(clampChat(window.innerWidth - (desktop ? FRAME : 0) - e.clientX));
   };
   const resizeKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -366,10 +373,15 @@ export default function App({ email }: { email: string }) {
   };
 
   const useDrawer = !desktop;
-  const sidebar = (isCollapsed: boolean, onToggle: () => void) => (
+  const pickView = (next: View) => {
+    setView(next);
+    if (desktop) setCollapsed(!collapsed && view === next);
+    else setDrawer(!drawer || view !== next);
+  };
+  const sidebar = (isCollapsed: boolean) => (
     <Sidebar documents={documents} conversations={conversations} activeDocumentId={doc?.id ?? null}
       activeConversationId={conversation?.id ?? null} loading={loading} collapsed={isCollapsed} userName={settings.name}
-      onToggle={onToggle} onUpload={() => fileInput.current?.click()} onNewConversation={newConversation}
+      view={view} onView={pickView} onUpload={() => fileInput.current?.click()} onNewConversation={newConversation}
       onOpenDocument={openDocument} onOpenConversation={openConversation} onFavorite={favorite} onRename={rename}
       onDelete={setDeleting} onSettings={() => setSettingsOpen(true)} onEvaluation={() => setEvaluating(true)} />
   );
@@ -386,7 +398,8 @@ export default function App({ email }: { email: string }) {
   );
 
   const topBar = (
-    <TopBar doc={doc} health={health} onFavorite={() => doc && favorite({ kind: 'document', value: doc })}
+    <TopBar doc={doc} health={health} viewing={mobile ? undefined : showDoc} onViewing={() => setShowDoc((v) => !v)}
+      onDocuments={() => pickView('documents')} onFavorite={() => doc && favorite({ kind: 'document', value: doc })}
       onDelete={() => doc && setDeleting({ kind: 'document', value: doc })} />
   );
 
@@ -419,23 +432,24 @@ export default function App({ email }: { email: string }) {
 
   return (
     <MotionConfig reducedMotion={settings.reduceMotion ? 'always' : 'user'}>
-      <div className="flex h-dvh overflow-hidden" {...drag}>
+      <div className={`h-dvh ${desktop ? 'bg-frame p-3' : ''}`} {...drag}>
+      <div className={`flex h-full overflow-hidden bg-paper ${desktop ? 'rounded-3xl shadow-soft' : ''}`}>
         <input ref={fileInput} type="file" accept="application/pdf,.pdf" multiple hidden
           onChange={(e) => {
             void addFiles(Array.from(e.target.files ?? []));
             e.target.value = '';
           }} />
 
-        {!mobile && (desktop ? sidebar(collapsed, () => setCollapsed((c) => !c)) : sidebar(true, () => setDrawer(true)))}
+        {!mobile && sidebar(desktop ? collapsed : true)}
 
         <AnimatePresence>
           {useDrawer && drawer && (
             <motion.div className="fixed inset-0 z-40 bg-ink/20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onPointerDown={(e) => e.target === e.currentTarget && setDrawer(false)}
               onKeyDown={(e) => e.key === 'Escape' && setDrawer(false)}>
-              <motion.div className="h-full w-fit shadow-lift" initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }}
+              <motion.div className="h-full w-fit shadow-lift" initial={{ x: -320 }} animate={{ x: 0 }} exit={{ x: -320 }}
                 transition={{ type: 'tween', duration: 0.22 }}>
-                {sidebar(false, () => setDrawer(false))}
+                {sidebar(false)}
               </motion.div>
             </motion.div>
           )}
@@ -465,8 +479,8 @@ export default function App({ email }: { email: string }) {
           <main className="flex min-w-0 flex-1 flex-col">
             {topBar}
             <div className="flex min-h-0 flex-1">
-              <div className="min-w-0 flex-1">{viewer}</div>
-              <div role="separator" aria-orientation="vertical" aria-label="Resize chat panel" tabIndex={0}
+              <div className={`min-w-0 flex-1 ${showDoc ? '' : 'hidden'}`}>{viewer}</div>
+              <div role="separator" hidden={!showDoc} aria-orientation="vertical" aria-label="Resize chat panel" tabIndex={0}
                 aria-valuenow={chatWidth} aria-valuemin={CHAT_MIN} aria-valuemax={CHAT_MAX}
                 onPointerDown={(e) => {
                   e.preventDefault();
@@ -479,11 +493,12 @@ export default function App({ email }: { email: string }) {
                 <span className="absolute inset-y-0 -left-1.5 w-3" />
                 <span className="absolute inset-y-0 -left-px w-[3px] bg-accent opacity-0 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-100 group-active:opacity-100" />
               </div>
-            <div className="shrink-0" style={{ width: chatWidth, maxWidth: desktop ? '50%' : '46%' }}>{chat}</div>
+            <div className={showDoc ? 'shrink-0' : 'min-w-0 flex-1'} style={showDoc ? { width: chatWidth, maxWidth: desktop ? '50%' : '46%' } : undefined}>{chat}</div>
             </div>
           </main>
         )}
 
+      </div>
         <div className="pointer-events-none fixed bottom-4 left-4 z-50 flex w-72 max-w-[calc(100%-2rem)] flex-col gap-2" aria-live="polite">
           <AnimatePresence>
             {upload && (

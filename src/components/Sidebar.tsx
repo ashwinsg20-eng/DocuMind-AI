@@ -1,13 +1,19 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { BarChart3, FileText, MessageSquare, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Search, Settings2, Star, Trash2, Upload } from 'lucide-react';
+import { BarChart3, CloudUpload, FileText, LogOut, MessageSquare, Pencil, Plus, Search, Settings, Star, Trash2, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { messageText, type Conversation, type DocumentMeta } from '../../shared/types';
+import { supabase } from '../lib/supabase';
 import { formatSize } from '../lib/ui';
-import { IconButton, Logo } from './common';
+import { IconButton } from './common';
 
 export type Item = { kind: 'document'; value: DocumentMeta } | { kind: 'conversation'; value: Conversation };
 
+export type View = 'chats' | 'documents';
+
 interface Props {
+  view: View;
+  /** Opens the panel on that view, or closes it when it is already showing. */
+  onView: (view: View) => void;
   documents: DocumentMeta[];
   conversations: Conversation[];
   activeDocumentId: string | null;
@@ -15,7 +21,6 @@ interface Props {
   loading: boolean;
   collapsed: boolean;
   userName: string;
-  onToggle: () => void;
   onUpload: () => void;
   onNewConversation: () => void;
   onOpenDocument: (id: string) => void;
@@ -39,97 +44,96 @@ export function Sidebar(props: Props) {
     .filter((c) => !q || c.title.toLowerCase().includes(q) || c.messages.some((m) => messageText(m).toLowerCase().includes(q)))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const groups = groupByDay(chats);
-  const favorites: Item[] = [
-    ...docs.filter((d) => d.favorite).map((value): Item => ({ kind: 'document', value })),
-    ...chats.filter((c) => c.favorite).map((value): Item => ({ kind: 'conversation', value })),
-  ];
+  const favorites: Item[] =
+    props.view === 'documents'
+      ? docs.filter((d) => d.favorite).map((value) => ({ kind: 'document', value }))
+      : chats.filter((c) => c.favorite).map((value) => ({ kind: 'conversation', value }));
 
   const row = (item: Item, prefix = '') => <Row key={prefix + item.value.id} item={item} {...props} />;
   const initials = props.userName.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'Y';
 
+  const showing = (view: View) => !collapsed && props.view === view;
+
   return (
-    <motion.nav
-      aria-label="Library"
-      className="flex h-full shrink-0 flex-col overflow-hidden border-r border-line bg-paper"
-      initial={false}
-      animate={{ width: collapsed ? 64 : 256 }}
-      transition={{ type: 'tween', duration: 0.22, ease: 'easeInOut' }}
-    >
-      <div className={`flex h-14 shrink-0 items-center gap-2 px-3 ${collapsed ? 'justify-center' : 'justify-between'}`}>
-        {!collapsed && <Logo />}
-        <IconButton label={collapsed ? 'Expand navigation' : 'Collapse navigation'} onClick={props.onToggle}>
-          {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
-        </IconButton>
+    <nav aria-label="Library" className="flex h-full shrink-0">
+      <div className="flex w-16 shrink-0 flex-col items-center gap-2 overflow-y-auto bg-accent py-4">
+        <img src="/favicon.svg" alt="DocuMind AI" className="mb-4 size-10 shrink-0" />
+        <RailButton icon={MessageSquare} label="Conversations" active={showing('chats')} badge={props.conversations.filter((c) => c.messages.length).length} onClick={() => props.onView('chats')} />
+        <RailButton icon={FileText} label="Documents" active={showing('documents')} onClick={() => props.onView('documents')} />
+        <RailButton icon={CloudUpload} label="Upload document" onClick={props.onUpload} />
+        <RailButton icon={BarChart3} label="Evaluation" onClick={props.onEvaluation} />
+        <span className="mt-auto" />
+        <button type="button" onClick={props.onSettings} aria-label="Profile and settings" title="Profile and settings"
+          className="press relative flex size-10 shrink-0 items-center justify-center rounded-full bg-white/90 text-xs font-semibold text-ink focus-visible:outline-white!">
+          {initials}
+          <Settings size={14} className="absolute -right-1 -bottom-1 rounded-full bg-accent p-0.5 text-white" />
+        </button>
+        <RailButton icon={LogOut} label="Sign out" onClick={() => void supabase?.auth.signOut()} />
       </div>
 
-      <div className="space-y-2 px-3">
-        <button type="button" onClick={props.onNewConversation} disabled={!props.activeDocumentId} aria-label="New conversation" title="New conversation"
-          className="press flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-accent text-sm font-medium whitespace-nowrap text-white shadow-soft hover:bg-accent-strong">
-          <Plus size={16} />
-          {!collapsed && 'New conversation'}
-        </button>
-        <button type="button" onClick={props.onUpload} aria-label="Upload document" title="Upload document"
-          className="press flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-line text-sm font-medium whitespace-nowrap hover:bg-tint">
-          <Upload size={16} />
-          {!collapsed && 'Upload document'}
-        </button>
-      </div>
-
-      {collapsed ? (
-        <div className="mt-3 flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto">
-          {documents.map((d) => (
-            <IconButton key={d.id} label={d.name} active={d.id === props.activeDocumentId} onClick={() => props.onOpenDocument(d.id)}>
-              <FileText size={17} />
-            </IconButton>
-          ))}
-        </div>
-      ) : (
-        <motion.div className="flex min-h-0 w-[255px] flex-1 flex-col" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          <label className="mx-3 mt-3 flex items-center gap-2 rounded-xl bg-wash px-3 focus-within:ring-2 focus-within:ring-accent/40">
-            <Search size={15} className="text-muted" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} type="search" placeholder="Search chats and files"
-              aria-label="Search conversations and documents" className="h-9 w-full bg-transparent text-[13px] outline-none" />
-          </label>
-
-          <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-            {loading ? (
-              <div className="space-y-2 p-2 pt-5" aria-label="Loading library">
-                {[80, 65, 90, 55].map((w) => <div key={w} className="skeleton h-8" style={{ width: `${w}%` }} />)}
-              </div>
-            ) : (
-              <>
-                {favorites.length > 0 && <Section title="Favorites">{favorites.map((i) => row(i, 'fav-'))}</Section>}
-                <Section title="Documents" empty={q ? 'No matching documents' : 'No documents yet'}>
-                  {docs.map((value) => row({ kind: 'document', value }))}
-                </Section>
-                {groups.length ? (
-                  groups.map(([label, items]) => <Section key={label} title={label}>{items.map((value) => row({ kind: 'conversation', value }))}</Section>)
-                ) : (
-                  <Section title="Conversations" empty={q ? 'No matching conversations' : 'Your questions will appear here'}>{[]}</Section>
-                )}
-              </>
-            )}
-          </div>
-        </motion.div>
-      )}
-
-      <button type="button" onClick={props.onEvaluation} aria-label="Evaluation" title="Evaluation"
-        className={`mt-auto flex shrink-0 items-center gap-2.5 border-t border-line px-4 py-2.5 text-left text-[13px] font-medium transition-colors hover:bg-wash ${collapsed ? 'justify-center' : ''}`}>
-        <BarChart3 size={16} className="text-muted" />
-        {!collapsed && 'Evaluation'}
-      </button>
-
-      <button type="button" onClick={props.onSettings} aria-label="Profile and settings" title="Profile and settings"
-        className={`flex shrink-0 items-center gap-2.5 border-t border-line p-3 text-left transition-colors hover:bg-wash ${collapsed ? 'justify-center' : ''}`}>
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-tint text-xs font-semibold text-accent">{initials}</span>
+      <motion.div className="overflow-hidden border-r border-line bg-paper" initial={false} animate={{ width: collapsed ? 0 : 248 }}
+        transition={{ type: 'tween', duration: 0.22, ease: 'easeInOut' }}>
         {!collapsed && (
-          <>
-            <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{props.userName || 'Your profile'}</span>
-            <Settings2 size={16} className="text-muted" />
-          </>
+          <div className="flex h-full w-[247px] flex-col">
+            <p className="flex h-16 shrink-0 items-center px-4 text-sm font-semibold tracking-wide uppercase">DocuMind AI</p>
+            <div className="space-y-4 px-4">
+              <label className="flex items-center gap-2 rounded-lg border border-line px-3 focus-within:border-accent">
+                <input value={query} onChange={(e) => setQuery(e.target.value)} type="search" placeholder={props.view === 'chats' ? 'Search for conversation' : 'Search for document'}
+                  aria-label={props.view === 'chats' ? 'Search conversations' : 'Search documents'} className="h-10 w-full min-w-0 bg-transparent text-[13px] outline-none" />
+                <Search size={16} className="shrink-0" />
+              </label>
+              {props.view === 'chats' ? (
+                <PanelAction label="New conversation" disabled={!props.activeDocumentId} onClick={props.onNewConversation} />
+              ) : (
+                <PanelAction label="Upload PDF" onClick={props.onUpload} />
+              )}
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+              {loading ? (
+                <div className="space-y-2 p-2 pt-5" aria-label="Loading library">
+                  {[80, 65, 90, 55].map((w) => <div key={w} className="skeleton h-8" style={{ width: `${w}%` }} />)}
+                </div>
+              ) : (
+                <>
+                  {favorites.length > 0 && <Section title="Favorites">{favorites.map((i) => row(i, 'fav-'))}</Section>}
+                  {props.view === 'documents' ? (
+                    <Section title="Documents" empty={q ? 'No matching documents' : 'No documents yet'}>
+                      {docs.map((value) => row({ kind: 'document', value }))}
+                    </Section>
+                  ) : groups.length ? (
+                    groups.map(([label, items]) => <Section key={label} title={label}>{items.map((value) => row({ kind: 'conversation', value }))}</Section>)
+                  ) : (
+                    <Section title="Conversations" empty={q ? 'No matching conversations' : 'Your questions will appear here'}>{[]}</Section>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
         )}
-      </button>
-    </motion.nav>
+      </motion.div>
+    </nav>
+  );
+}
+
+function RailButton({ icon: Icon, label, active, badge, onClick }: { icon: LucideIcon; label: string; active?: boolean; badge?: number; onClick: () => void }) {
+  return (
+    <button type="button" aria-label={label} title={label} aria-pressed={active} onClick={onClick}
+      className={`press relative flex size-10 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/15 focus-visible:outline-white! ${active ? 'bg-white/20' : ''}`}>
+      <Icon size={20} />
+      {badge ? (
+        <span aria-hidden className="absolute -top-1 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-white px-1 text-[10px] font-semibold text-ink">{badge > 99 ? '99+' : badge}</span>
+      ) : null}
+    </button>
+  );
+}
+
+function PanelAction({ label, disabled, onClick }: { label: string; disabled?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" disabled={disabled} onClick={onClick}
+      className="press flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-accent text-[13px] font-semibold whitespace-nowrap text-white hover:bg-accent-strong">
+      <Plus size={15} /> {label}
+    </button>
   );
 }
 
@@ -147,8 +151,8 @@ function groupByDay(chats: Conversation[]) {
 
 function Section({ title, empty, children }: { title: string; empty?: string; children: ReactNode[] }) {
   return (
-    <section className="mt-4">
-      <h2 className="mb-1 px-2 text-[11px] font-semibold tracking-wide text-muted uppercase">{title}</h2>
+    <section className="mt-5">
+      <h2 className="mb-1 px-2 text-[11px] font-semibold tracking-wide uppercase">{title}</h2>
       <ul>
         <AnimatePresence initial={false}>{children}</AnimatePresence>
       </ul>
@@ -168,7 +172,6 @@ function Row({ item, ...props }: Props & { item: Item }) {
           .filter(Boolean)
           .join(' · ')
       : [props.documents.find((d) => d.id === item.value.documentId)?.name, item.value.documentIds?.length ? `+${item.value.documentIds.length}` : ''].filter(Boolean).join(' ');
-  const Icon = isDoc ? FileText : MessageSquare;
 
   const commit = (value: string) => {
     setEditing(false);
@@ -191,7 +194,7 @@ function Row({ item, ...props }: Props & { item: Item }) {
           <button type="button" aria-current={active || undefined} title={name}
             onClick={() => (item.kind === 'document' ? props.onOpenDocument(item.value.id) : props.onOpenConversation(item.value))}
             className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-1.5 text-left">
-            <Icon size={15} className={`shrink-0 ${active ? 'text-accent' : 'text-muted'}`} />
+            {isDoc && <FileText size={15} className="shrink-0 text-muted" />}
             <span className="min-w-0">
               <span className="block truncate text-[13px] font-medium">{name}</span>
               <span className="block truncate text-[11px] text-muted">{detail}</span>

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDown, ArrowUp, History, Plus, Square, TextQuote, X } from 'lucide-react';
+import { ArrowDown, BrushCleaning, History, SendHorizontal, Square, TextQuote, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Citation, Conversation, DocumentMeta, Health, Message } from '../../shared/types';
 import { scrollBehavior } from '../lib/ui';
@@ -76,24 +76,22 @@ export function ChatPanel(props: Props) {
   };
 
   return (
-    <section aria-label="Chat" className="relative flex h-full min-w-0 flex-col bg-paper">
-      <header className="flex min-h-14 shrink-0 items-center gap-1 border-b border-line px-4">
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{conversation?.title ?? 'New conversation'}</h2>
-        <IconButton label="Conversation history" active={historyOpen} disabled={!doc} onClick={() => setHistoryOpen((o) => !o)}>
+    <section aria-label="Chat" className="relative flex h-full min-w-0 flex-col bg-canvas">
+      <header className="flex min-h-11 shrink-0 items-center gap-1 px-3">
+        <h2 className="sr-only">{conversation?.title ?? 'New conversation'}</h2>
+        {props.primaryId && props.documents.length > 1 && (
+          <DocumentPicker documents={props.documents} primaryId={props.primaryId} selected={props.selected} disabled={streaming} onChange={props.onSelect} />
+        )}
+        <IconButton label="Conversation history" className="ml-auto" active={historyOpen} disabled={!doc} onClick={() => setHistoryOpen((o) => !o)}>
           <History size={16} />
         </IconButton>
-        <IconButton label="Start a new conversation" disabled={!doc} onClick={props.onNew}><Plus size={17} /></IconButton>
       </header>
-
-      {props.primaryId && props.documents.length > 1 && (
-        <DocumentPicker documents={props.documents} primaryId={props.primaryId} selected={props.selected} disabled={streaming} onChange={props.onSelect} />
-      )}
 
       <AnimatePresence>
         {historyOpen && (
           <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
             onKeyDown={(e) => e.key === 'Escape' && setHistoryOpen(false)}
-            className="absolute top-13 right-3 z-20 max-h-72 w-72 max-w-[calc(100%-1.5rem)] overflow-y-auto rounded-xl border border-line bg-paper p-1.5 shadow-lift">
+            className="absolute top-11 right-3 z-20 max-h-72 w-72 max-w-[calc(100%-1.5rem)] overflow-y-auto rounded-xl border border-line bg-paper p-1.5 shadow-lift">
             {props.history.length === 0 && <p className="p-2 text-xs text-muted">No earlier conversations about this document.</p>}
             {props.history.map((c) => (
               <button key={c.id} type="button" onClick={() => { props.onOpen(c); setHistoryOpen(false); }}
@@ -112,29 +110,34 @@ export function ChatPanel(props: Props) {
         </div>
       )}
 
-      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4"
+      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4 [&>*]:mx-auto [&>*]:max-w-3xl"
         onScroll={(e) => {
           const el = e.currentTarget;
           setPinned(el.scrollHeight - el.scrollTop - el.clientHeight < 60);
         }}>
         {messages.length === 0 && !reply ? (
           <motion.div key={doc?.id ?? 'none'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex min-h-full flex-col justify-end">
-            <h3 className="text-lg font-semibold tracking-tight">{doc ? 'Ask your document' : 'Answers with sources'}</h3>
-            <p className="mt-1 text-[13px] leading-5 text-muted">
-              {doc
-                ? 'Every answer links back to the pages it came from. Select text in the document to explain, summarize or rewrite it.'
-                : 'Upload a PDF to start asking questions about it.'}
-            </p>
+            <div className="flex gap-2.5">
+              <img src="/favicon.svg" alt="" className="size-9 shrink-0 rounded-full" />
+              <div className="rounded-2xl bg-paper px-4 py-3 text-sm leading-6">
+                <h3 className="font-medium">Hello, I am your document assistant.</h3>
+                <p className="mt-2">
+                  {doc
+                    ? 'Ask me anything about your document. Every answer links to the page it came from. You can also select text in the PDF to explain, summarize or rewrite it.'
+                    : 'Upload a PDF to start asking questions about it.'}
+                </p>
+              </div>
+            </div>
             {prompts === 'loading' ? (
-              <div className="mt-4 space-y-2" aria-label="Preparing suggested questions">
+              <div className="mt-4 space-y-2 pl-11.5" aria-label="Preparing suggested questions">
                 {[90, 75, 82].map((w) => <div key={w} className="skeleton h-9" style={{ width: `${w}%` }} />)}
               </div>
             ) : (
-              <ul className="mt-4 space-y-2" aria-label="Suggested questions">
+              <ul className="mt-4 space-y-2 pl-11.5" aria-label="Suggested questions">
                 {prompts.map((s, i) => (
                   <motion.li key={s} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
                     <button type="button" onClick={() => send(s)}
-                      className="press rounded-xl border border-line px-3 py-2 text-left text-[13px] hover:border-tint-line hover:bg-tint">
+                      className="press rounded-xl border border-line bg-paper px-3 py-2 text-left text-[13px] hover:border-accent">
                       {s}
                     </button>
                   </motion.li>
@@ -164,7 +167,7 @@ export function ChatPanel(props: Props) {
         )}
       </div>
 
-      <div className="relative shrink-0 border-t border-line px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="relative flex min-h-[4.5rem] shrink-0 items-center gap-3 bg-paper px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         {!pinned && (
           <button type="button" aria-label="Scroll to latest" title="Scroll to latest"
             onClick={() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: scrollBehavior() })}
@@ -172,8 +175,12 @@ export function ChatPanel(props: Props) {
             <ArrowDown size={15} />
           </button>
         )}
+        <button type="button" aria-label="Start a new conversation" title="Start a new conversation" disabled={!doc} onClick={props.onNew}
+          className="press flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-ink shadow-soft hover:bg-brand-strong">
+          <BrushCleaning size={19} />
+        </button>
         <form onSubmit={(e) => { e.preventDefault(); send(draft); }}
-          className="rounded-2xl border border-line bg-paper shadow-soft focus-within:border-accent/60">
+          className="min-w-0 flex-1 rounded-3xl border border-line bg-paper shadow-soft focus-within:border-accent/60">
           {quote && (
             <div className="mx-2 mt-2 flex items-start gap-2 rounded-lg bg-wash px-2.5 py-1.5 text-xs text-muted">
               <TextQuote size={13} className="mt-0.5 shrink-0" />
@@ -190,17 +197,17 @@ export function ChatPanel(props: Props) {
                   send(draft);
                 }
               }}
-              aria-label="Message" placeholder={!doc ? 'Upload a document first' : several ? `Ask about ${props.selected.length + 1} documents…` : 'Ask about this document…'}
-              className="min-h-9 flex-1 resize-none bg-transparent px-2.5 py-2 text-sm leading-5 outline-none" />
+              aria-label="Message" placeholder={!doc ? 'Upload a document first' : several ? `Ask about ${props.selected.length + 1} documents…` : 'Ask any question about your document'}
+              className="min-h-9 min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-sm leading-5 outline-none" />
             {streaming ? (
               <button type="button" onClick={props.onStop} aria-label="Stop generating" title="Stop generating"
-                className="press flex size-9 shrink-0 items-center justify-center rounded-xl bg-ink text-white">
+                className="press flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-white">
                 <Square size={13} fill="currentColor" />
               </button>
             ) : (
               <button type="submit" disabled={!draft.trim() || !doc} aria-label="Send message" title="Send message"
-                className="press flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white hover:bg-accent-strong">
-                <ArrowUp size={17} />
+                className="press flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-white hover:bg-accent-strong disabled:bg-tint-line disabled:text-ink">
+                <SendHorizontal size={16} />
               </button>
             )}
           </div>

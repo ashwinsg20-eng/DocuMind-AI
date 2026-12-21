@@ -27,14 +27,14 @@ export function EmptyViewer({ loading, onUpload }: { loading: boolean; onUpload:
                 <span className="mt-4 flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white">
                   <Upload size={15} /> Choose PDF
                 </span>
-                <span className="mt-2 text-[11px] text-muted">PDF with selectable text, up to 22 MB</span>
+                <span className="mt-2 text-[11px] text-muted">PDF up to 22 MB, scans included</span>
               </button>
             </div>
           )}
         </motion.div>
       </div>
 
-      <div className="flex min-h-12 shrink-0 items-center justify-center gap-4 border-t border-line bg-paper px-3 py-1.5">
+      <div className="flex min-h-[4.5rem] shrink-0 items-center justify-between gap-4 bg-paper px-4 py-2 sm:px-6">
         <div className="flex items-center gap-0.5">
           <IconButton label="Zoom out" disabled><ZoomOut size={16} /></IconButton>
           <IconButton label="Zoom in" disabled><ZoomIn size={16} /></IconButton>

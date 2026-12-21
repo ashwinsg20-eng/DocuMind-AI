@@ -18,16 +18,16 @@ export function DocumentPicker({ documents, primaryId, selected, disabled, onCha
   const [open, setOpen] = useState(false);
   const count = selected.length + 1;
   return (
-    <div className="relative shrink-0 border-b border-line px-4 py-1.5" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+    <div className="relative min-w-0" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
       <button type="button" aria-expanded={open} disabled={disabled} onClick={() => setOpen((o) => !o)}
-        className={`press flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium hover:bg-wash ${count > 1 ? 'bg-tint text-accent' : 'text-muted'}`}>
+        className={`press flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium ${count > 1 ? 'bg-brand/30 text-ink' : 'text-muted hover:bg-line'}`}>
         <Files size={13} />
         {count > 1 ? `Asking ${count} documents` : 'Add documents to compare'}
       </button>
       <AnimatePresence>
         {open && (
           <motion.ul aria-label="Documents to ask" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
-            className="absolute top-full left-3 z-20 max-h-64 w-72 max-w-[calc(100%-1.5rem)] overflow-y-auto rounded-xl border border-line bg-paper p-1.5 shadow-lift">
+            className="absolute top-full left-0 z-20 mt-1 max-h-64 w-72 overflow-y-auto rounded-xl border border-line bg-paper p-1.5 shadow-lift">
             {documents.map((d) => {
               const checked = d.id === primaryId || selected.includes(d.id);
               return (
